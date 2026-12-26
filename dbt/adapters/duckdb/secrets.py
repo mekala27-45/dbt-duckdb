@@ -87,8 +87,12 @@ class Secret(dbtClassMixin):
             for key, value in params.items():
                 if value is not None and key not in ["name", "persistent"]:
                     params_sql.append(self._format_value(key, value))
-            for s in scope_value:
-                params_sql.append(f"scope '{escape_sql_string(s)}'")
+            # DuckDB rejects a repeated scope option, so several scopes go in one list
+            if len(scope_value) == 1:
+                params_sql.append(f"scope '{escape_sql_string(scope_value[0])}'")
+            elif scope_value:
+                scopes = ", ".join(f"'{escape_sql_string(s)}'" for s in scope_value)
+                params_sql.append(f"scope [{scopes}]")
 
             params_sql_str = f",\n{tab}".join(params_sql)
         else:

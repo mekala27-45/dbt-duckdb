@@ -107,10 +107,11 @@ def test_add_secret_with_multiple_scopes():
     key_id 'abc',
     secret 'xyz',
     region 'us-west-2',
-    scope 's3://my-bucket',
-    scope 's3://another-bucket'
+    scope ['s3://my-bucket', 's3://another-bucket']
 )"""
     )
+    # DuckDB takes the scope option once, so the statement has to parse
+    assert len(duckdb.connect().extract_statements(sql)) == 1
 
 
 def test_add_unsupported_secret():
